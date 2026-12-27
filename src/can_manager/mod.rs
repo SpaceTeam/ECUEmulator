@@ -1,6 +1,6 @@
 use crate::can_manager;
 use liquidcan::raw_can_message::CanMessagePriority;
-use liquidcan::CanMessageId;
+use liquidcan::{CanMessageId, NODE_ID_SERVER};
 use socketcan::CanFdSocket;
 
 pub mod errors;
@@ -32,9 +32,8 @@ pub fn send_messages(
         if let Err(err) = can_manager::socket_manager::send_frame(socket, id, msg.clone()) {
             eprintln!("Error sending CAN FD frame: {err:?}");
         }
-        if receiver_id != 0 && should_also_notify_server(&msg) {
-            let server_id = 1;
-            let server_msg_id = make_message_id(server_id, sender_id);
+        if receiver_id != NODE_ID_SERVER && should_also_notify_server(&msg) {
+            let server_msg_id = make_message_id(NODE_ID_SERVER, sender_id);
             if let Err(err) = can_manager::socket_manager::send_frame(socket, server_msg_id, msg) {
                 eprintln!("Error sending CAN FD frame to server: {err:?}");
             }
