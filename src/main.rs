@@ -4,7 +4,8 @@ use std::time::{Duration, Instant};
 use ECUEmulator::can_manager::{self, send_messages, socket_manager};
 use ECUEmulator::config;
 use ECUEmulator::message_handling::{
-    build_telemetry_group_updates, handle_message, parse_can_message, registration_flow_messages,
+    build_telemetry_group_updates, handle_message, is_addressed_to, parse_can_message,
+    registration_flow_messages,
 };
 
 fn main() {
@@ -66,6 +67,10 @@ fn main() {
             println!("Error during parsing frame: {}", res.err().unwrap());
             continue;
         };
+
+        if !is_addressed_to(id, sender_id) {
+            continue;
+        }
 
         let responses = handle_message(&msg, &mut config);
         let receiver_id = id.sender_id();
